@@ -4,25 +4,40 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Vatsal Mehra's personal portfolio website — a single-page site built with Vue 3, Vite, and no router. Section order: hero → timeline → work → connect. (A Notes section existed earlier and was removed.)
+Vatsal Mehra's personal portfolio website: a single-page site built with Vue 3, Vite, and no router. Section order: hero → timeline → work → reading → formative → connect. (A Notes section existed earlier and was removed.)
 
 ## Commands
 
-- `npm run dev` — start dev server (Vite, usually port 5173)
+- `npm run dev` — start dev server (Vite). **Port 5173 is usually occupied by the user's Algoma Library app**, so start this one explicitly: `npm run dev -- --port 5273 --strictPort`
 - `npm run build` — production build to `dist/`
 - `npm run preview` — preview production build locally
 
 No test runner, linter, or formatter is configured.
 
+Remote is `origin` → `github.com/rdbcasillas/personal-website`. The user says "commit and push" when he wants work shipped; don't push unasked.
+
+## Writing rules (these matter more than the code)
+
+1. **No em-dashes anywhere in visible copy.** The user dislikes them. Restructure the sentence with commas, colons, or parentheses rather than swapping in a hyphen. This applies to component copy, `timeline.json`, and alt text.
+2. **No stale relative dates** ("a few days ago", "last month"). Either give an absolute date or drop the time reference. Anything that ages badly will be flagged.
+3. **Career and biography facts must come from the user's own data** (his words, or `/Users/vats/Programming/Resume/config.toml`). Never invent bullets, dates, or accomplishments.
+4. He iterates hard on copy and has a precise ear. Expect several rounds; when he rejects a word, he usually means that exact word ("indignant", "circled for years"), so change the word rather than rewriting the paragraph.
+
 ## Architecture
 
 **App.vue** is a thin shell that composes section components and wires up cross-component communication (e.g., "Open timeline" in the nav/hero triggers `TimelineSection.open()` via a template ref).
 
-**Section components** (`src/components/`): TopBar, HeroSection, TimelineSection, WorkSection, ConnectSection. Each owns its markup, logic, and scoped styles. Global styles (CSS variables, resets, typography) live in `src/styles.css`.
+**Section components** (`src/components/`): TopBar, HeroSection, TimelineSection (+ RadialTimeline), WorkSection, ReadingSection, LineageSection, ConnectSection. Each owns its markup, logic, and scoped styles. Global styles (CSS variables, resets, typography) live in `src/styles.css`.
 
-**HeroSection.vue** — a "field-board" pinboard: pinned portrait polaroid + three artifact cards (current question / mode / looking for) connected by SVG threads.
+**`useBoardReveal(sectionRef, selectors)`** (`src/composables/`) — the shared scroll-reveal. Pass the section's template ref plus an array of CSS selectors; an IntersectionObserver fires a one-time GSAP stagger over them. **Any new card type must be registered here or it will not animate in.**
 
-**WorkSection.vue** — three blocks: (1) *Currently building* — flagship active projects as cards with live website screenshots (`src/assets/previews/`); (2) *Writing & talks* — a corkboard (`.pinboard`) with the Substack as a pinned polaroid on the left and talks as sticky notes on the right; (3) *From the archive* — a compact grid of past/side projects; (4) *Publications* — five papers on a ruled-paper sheet (`publications` array). Project data lives in arrays at the top of the file.
+**HeroSection.vue** — a "field-board" pinboard: pinned portrait polaroid + three artifact cards (current questions / mode / looking for) connected by SVG threads. Two of the cards open a full-screen note overlay (`notes` object, `openNoteFor()`); the note bodies are HTML strings rendered with `v-html`. In-note anchors like `#connect` are intercepted by `onNoteBodyClick` so the overlay closes before the page scrolls (otherwise the body scroll-lock strands the reader).
+
+**WorkSection.vue** — six blocks, in order: (1) *Tending* — flagship active projects with live screenshots (`building`); (2) *Little tools* — small apps in daily use (`tools`); Red X and The Canvas have no public screenshot, so their previews are hand-built SVG (`redXArt`, `canvasArt`) rendered via `v-html`, and cards may set `cta` to override the default "Visit ↗" label; (3) *Interactive explainers* — long-form scrollytelling pieces as wide cards (`explainers`), expected to grow; (4) *Writing & talks* — a corkboard (`.pinboard`) with the Substack as a pinned polaroid and talks as sticky notes; (5) *From the archive* — a compact grid of past/side projects; (6) *Publications* — five papers on a ruled-paper sheet. All data lives in arrays at the top of the file.
+
+**ReadingSection.vue** — "Currently reading": books on the go, each a standing cover plus a note on why it's open. Hand-maintained `reading` array; links out to the Algoma library.
+
+**LineageSection.vue** — the *Formative* section (`id="formative"`; the filename predates the rename, don't read anything into it). People, communities, and works that shaped him, as ruled catalogue cards. Each entry picks one portrait mode: `cover` (a book/album sleeve shown as an object), `emblem` (a site logo), or neither (a monogram tile for people with no photo). Entries with a `url` render as `<a>` via `<component :is>`; entries without stay `<article>` and get no hover lift.
 
 **Timeline has two views (user-togglable Spiral/List):**
 - **RadialTimeline.vue** — a spiral chart rendered as SVG, default on ALL screen sizes. A custom continuous spiral-path generator (Archimedean: radius grows with angle over `turns` winds) draws ONE connected strand, colored by lane segment. Markers sit at each entry's start year; labels ride the arc via `<textPath>` (curved) or fall back to leader lines. Supports toggling between two lane schemes ("By domain" / "By mode of work"). Entries with `details` show a "+ the full story" disclosure in the index card; clicking outside the card closes it. **No D3** — all geometry is hand-rolled math.
@@ -33,7 +48,8 @@ No test runner, linter, or formatter is configured.
 ## Key libraries
 
 - **GSAP** — scroll/reveal animations when the timeline scrolls into view (IntersectionObserver triggers a one-time stagger on `.radial-wrap` / `.tl-card`).
-- **Playwright** — dev-only: `scripts/audit-site.mjs` (multi-viewport audit) and `scripts/capture-*.mjs` (preview screenshots into `src/assets/previews/`). Self-verification screenshots are fine; only regenerate the committed preview assets on explicit request. Run scripts from the project dir so `playwright` resolves.
+- **Playwright** — dev-only: `scripts/audit-site.mjs` (multi-viewport audit) and `scripts/capture-*.mjs` (preview screenshots into `src/assets/previews/`). Self-verification screenshots are fine; only regenerate the committed preview assets on explicit request. **Scripts must live in the project directory** — a script in `/tmp` or the scratchpad fails with `ERR_MODULE_NOT_FOUND: playwright`.
+  - `capture-explainers.mjs` scrolls each explainer to its signature graphic before shooting (these pages are mostly whitespace at the top) and hides the source site's narration cards, which otherwise sit over the figure.
 
 ## Design system
 
@@ -50,39 +66,33 @@ Lane colors are defined in both RadialTimeline.vue and TimelineSection.vue and m
 ## Responsive breakpoints
 
 - **Building cards** (`.building-grid`) use `auto-fit, minmax(min(100%, 260px), 1fr)` to flow 3 → 2 → 1 columns by available width (avoids a giant full-width card on tablets).
-- **Timeline at ≤640px (phone)**: the spiral now renders on phones too (reactive `isPhone` via `matchMedia` in RadialTimeline.vue drives a cropped viewBox, bigger fonts, and `shortLabel` abbreviations from timeline.json — BCW/MCW/MU/Marquette/OneCell). A Spiral/List toggle offers the vertical-card fallback; a "tap any dot" hint sits above the chart until first interaction.
+- **Timeline at ≤640px (phone)**: the spiral now renders on phones too (reactive `isPhone` via `matchMedia` in RadialTimeline.vue drives a cropped viewBox, bigger fonts, and `shortLabel` abbreviations from timeline.json: BCW/MCW/MU/Marquette/OneCell). A Spiral/List toggle offers the vertical-card fallback; a "tap any dot" hint sits above the chart until first interaction.
+- **TopBar at ≤680px**: stacks and centers (logo above a centered nav row).
+- **Explainer cards at ≤720px**: flip from preview-left/text-right to stacked, and the preview switches from a side panel to a 16:10 band.
 
----
+## Gotcha: percentage heights inside `aspect-ratio` boxes
 
-## Latest Handover: 2026-06-11
+`.portrait` in LineageSection sets `aspect-ratio: 16/10` with no explicit height. A child image with `height: 100%` or `max-height: 100%` **does not resolve against it** — it silently falls back to the intrinsic size and overflows, which `overflow: hidden` then crops. This shipped as a bug that clipped the Selfish Gene cover for weeks. The fix used by `.portrait.is-cover`: position the image absolutely (`top/left/right` + `height: calc(100% - 32px)` + `margin: 0 auto`), because the containing block of an absolutely positioned element always has a definite height. Note that `margin: 0 auto` centers a replaced element **only** when it is absolutely positioned with both `left` and `right` set; on a static `<img>` it does nothing.
 
-### Session summary
-Big content + polish session, all committed locally (commits 77872f3 → 5fbabc0). Highlights: full Playwright site audit (zero console errors, images optimized ~3MB → ~900KB); git hygiene (.gitignore, untracked node_modules/dist); phone spiral made fully legible over three feedback rounds (bigger viewBox crop, phone font constants, shortLabel abbreviations, year-label collision fix); "+ the full story" details disclosure built into both the spiral index card and the list cards; `details` bullets populated for nine timeline entries from the user's resume (`/Users/vats/Programming/Resume/config.toml`); new Publications section in Work (5 papers on a ruled sheet); EA Fund entry corrected (present tense, talks removed — it's grant work as a contractor with Effective Ventures); story card now closes on click outside.
+## Sourcing images from the web
 
-### Git
-Local repo only — NO remote configured. Offered GitHub push earlier; user hasn't asked. All work committed; tree clean.
+Several sections need images the user doesn't have on disk (book covers, album art, portraits of people he's never met). What works:
 
-### Pending threads
+- **Book/album covers**: Open Library `search.json` then `covers.openlibrary.org/b/isbn/<isbn>-L.jpg`; iTunes lookup (`itunes.apple.com/lookup?id=<id>`) returns `artworkUrl100`, and swapping `100x100bb.jpg` for `1200x1200bb.jpg` gives full resolution. Google Books rate-limits (429) quickly, so prefer the others.
+- **Talk stills**: YouTube thumbnails at `img.youtube.com/vi/<id>/maxresdefault.jpg`, falling back to `sddefault`/`hqdefault`.
+- **Always Read the downloaded file before wiring it in.** A search once returned a photo of a bald eagle for Daniel Schmachtenberger, and a Spanish-edition cover for *Metaphors We Live By*. Verify the edition and the person visually, every time.
 
-**Deferred (user will initiate):**
-1. **Project icons** on the radial — `icon` field in timeline.json, still null.
-2. **Real logos** for the 3 *Currently building* cards + vibe-coded side projects for the archive grid.
-3. **Hero photo** brightening; **Connect section** expansion; user's "ambitious ideas."
-4. **Publications placement** — flagged to user: currently last in Work, after the archive; he may want it moved (e.g., between Writing & talks and the archive). Awaiting his eyeball.
-5. **Substack "latest essay"** in WorkSection is hardcoded and will go stale.
-6. **OG card / favicon PNG fallback** — designed 1200×630 OG image not yet made.
-7. Resume has a **Consultant Bioinformatician (May–Oct 2016)** stint not in timeline.json — folded its content into the Research Assistant details instead; never explicitly approved by user.
+## Deferred threads
 
-### Key context
-- **Career facts must come from the user's data** (resume config.toml or his words) — never invent bullets. The details content was sourced from `/Users/vats/Programming/Resume/config.toml`.
-- The user authorized Playwright self-verification this session and granted blanket edit/commit permission; the old "never run screenshots" rule is relaxed to "fine for self-checks, user still reviews on his devices."
-- `details: []` in timeline.json drives the "+ the full story" toggle in RadialTimeline.vue (`.detail-more`/`.detail-list`) and TimelineSection.vue list cards (`.tl-more`/`.tl-details`).
-- Click-outside-to-close lives in RadialTimeline.vue (`onDocumentClick`, guards `.detail-card`/`.marker-hit`/`.entry-group`).
-- Talks live ONLY on the Writing & talks corkboard now; publications ONLY in the Publications sheet — don't re-mix either into timeline bullets.
+Raised and not yet done; the user will initiate:
 
-### Resume instructions
-1. `npm run dev` (a dev server may already be running on :5173), await the user's review of Publications placement and the EA Fund card.
-2. Likely next: logos/icons, OG card, Connect section, or the "ambitious ideas" conversation.
+1. **Project icons** on the radial timeline — `icon` field in `timeline.json`, still `null` on every entry.
+2. **Real logos** for the *Tending* cards and the archive grid.
+3. **OG card / favicon PNG** — a 1200×630 social image was designed but never made. The NEET explainer's own missing `og:image` was flagged to the user as a separate fix on that site.
+4. **Substack "latest essay"** in WorkSection is hardcoded and will go stale.
+5. **Hero photo** brightening; **Connect section** expansion; the user's "ambitious ideas" conversation.
+6. **A template or skill for building explorable explanations** — the user's active interest. Worth keeping two templates apart: the *scrollytelling* system (sticky figure, step-driven stages, glossary insets, numbered sources, a dated "where it stands" box) versus a true *explorable explanation*, which needs a model the reader can manipulate.
 
----
-*Handover by Claude (Opus 4.8), 2026-06-11.*
+## Notes on the explainer critique (July 2026)
+
+The user asked for a review of neetleaks.netlify.app and may act on it. Findings, so they aren't re-derived: the piece is strong editorially (the "Promised 2024 → Happened 2026" paired rows, the Coda reusing the Act I dot field, explicit uncertainty captions) but it is **scrollytelling, not an explorable explanation** — across ~32,000px there is exactly one real interaction plus map hovers. Concrete defects: step cards overlap the figures at 1440px and render *on top of* the dot field on mobile; the stated "15 to 20 minutes" is really ~25 (5,476 words); the Court-decision widget ignores which option the reader picked; fonts are 400KB of a 792KB page; no `og:image`.

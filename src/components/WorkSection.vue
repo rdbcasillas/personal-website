@@ -9,6 +9,7 @@ import shotMouseBrainDev from "../assets/previews/mousebraindev.jpg";
 import shot3dBrain from "../assets/previews/3dbrain.jpg";
 import previewAlgoma from "../assets/previews/tool-algoma.jpg";
 import previewCadence from "../assets/previews/tool-cadence.jpg";
+import previewNeetLeaks from "../assets/previews/explainer-neetleaks.jpg";
 
 // Flagship, currently-active projects. Each shows a live snapshot of the site.
 const building = [
@@ -146,6 +147,20 @@ const tools = [
     cta: "Install&nbsp;↗",
     tagline:
       "One infinite board for every project in my life. Notes you drag, zoom into, tie together with string, and pin what you're on right now.",
+  },
+];
+
+// Long-form interactive pieces. Expect this list to grow; each entry is a
+// standalone site, so `preview` comes from scripts/capture-explainers.mjs.
+const explainers = [
+  {
+    name: "The NEET Leaks",
+    eyebrow: "India's biggest exam, broken twice",
+    url: "https://neetleaks.netlify.app",
+    preview: previewNeetLeaks,
+    meta: "25 min · July 2026",
+    tagline:
+      "In 2024 the exam that decides who becomes a doctor in India leaked. A committee wrote the fix, and the government promised the Supreme Court it would be implemented. In 2026 it leaked again, on a bigger scale. This is the story of how trust in an exam collapses.",
   },
 ];
 
@@ -381,6 +396,7 @@ const sectionRef = ref(null);
 useBoardReveal(sectionRef, [
   ".building-card",
   ".tool-card",
+  ".explainer-card",
   ".polaroid, .sticky",
   ".more-card",
   ".helix-row",
@@ -455,6 +471,36 @@ useBoardReveal(sectionRef, [
           <p>{{ t.tagline }}</p>
           <!-- eslint-disable-next-line vue/no-v-html -->
           <span class="visit" v-html="t.cta || 'Visit&nbsp;↗'"></span>
+        </span>
+      </a>
+    </div>
+
+    <!-- Interactive explainers -->
+    <p class="block-label">Interactive explainers</p>
+    <p class="tools-intro">
+      Stories told by scrolling, where the visuals carry the argument. Now that
+      building one is fast, I've been exploring what the form can do.
+    </p>
+    <div class="explainer-list">
+      <a
+        v-for="e in explainers"
+        :key="e.name"
+        class="explainer-card"
+        :href="e.url"
+        target="_blank"
+        rel="noopener"
+      >
+        <span class="preview">
+          <img :src="e.preview" :alt="`${e.name} preview`" loading="lazy" />
+        </span>
+        <span class="explainer-body">
+          <span class="tool-eyebrow">{{ e.eyebrow }}</span>
+          <span class="tool-head">
+            <h3>{{ e.name }}</h3>
+            <span class="explainer-meta">{{ e.meta }}</span>
+          </span>
+          <p>{{ e.tagline }}</p>
+          <span class="visit">Read it&nbsp;↗</span>
         </span>
       </a>
     </div>
@@ -939,6 +985,90 @@ h3 {
 
 .tool-card .visit {
   margin-top: 4px;
+}
+
+/* Interactive explainers — wide cards, one per row: these are long reads, not
+   utilities, so they get room for a real blurb. Stacks on narrow screens. */
+.explainer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 22px;
+}
+
+.explainer-card {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  background: rgba(255, 253, 248, 0.7);
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.explainer-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 34px rgba(24, 39, 36, 0.12);
+}
+
+/* The captured graphic is portrait; crop it to a landscape band (the running
+   counter is the hook) so the card doesn't tower over everything around it. */
+.explainer-card .preview {
+  flex: 0 0 42%;
+  aspect-ratio: 16 / 10;
+  border-bottom: 0;
+  border-right: 1px solid var(--line);
+}
+
+.explainer-card:hover .preview img {
+  transform: scale(1.03);
+}
+
+.explainer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+  padding: 22px 24px 20px;
+}
+
+.explainer-card h3 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.explainer-meta {
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.explainer-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+  flex-grow: 1;
+}
+
+.explainer-card .visit {
+  margin-top: 6px;
+}
+
+@media (max-width: 720px) {
+  .explainer-card {
+    flex-direction: column;
+  }
+  .explainer-card .preview {
+    flex: 0 0 auto;
+    aspect-ratio: 16 / 10;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
 }
 
 /* Writing & talks corkboard */
