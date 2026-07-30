@@ -7,6 +7,7 @@ import imgBret from "../assets/previews/lineage-bretvictor.jpg";
 import imgSchmach from "../assets/previews/lineage-schmachtenberger.jpg";
 import imgGwern from "../assets/previews/lineage-gwern.png";
 import imgLesswrong from "../assets/previews/lineage-lesswrong.png";
+import imgBali from "../assets/previews/lineage-jalanjalan.jpg";
 
 // People whose work I fell into and never quite climbed out of. Each renders as
 // a catalogue card: a framed portrait (or the source it reached me through),
@@ -89,6 +90,17 @@ const lineage = [
     note:
       "Gave me the language of the metacrisis. His conversations reshaped how I see the world: that our problems are deeply interconnected, and that the real leverage sits in the underlying generator functions.",
     trace: "An introduction to the Metacrisis",
+  },
+  {
+    name: "Jalan Jalan",
+    field: "Music",
+    accent: "yellow",
+    img: imgBali,
+    cover: true,
+    url: "https://open.spotify.com/album/2lj6OgFjWUMYxlQTz7fWid",
+    note:
+      "The only one here that isn't intellectual. Japanese musicians playing Balinese gamelan, and hearing it young made me realize how drastically the same thoughts and images can be perceived under certain kinds of music. The Bali album consistently puts me somewhere I don't have a secular word for, the state people usually reach for religion or psychoactive drugs to describe.",
+    trace: "Bali · 1999",
   },
 ];
 
@@ -240,19 +252,25 @@ useBoardReveal(sectionRef, [".person-card"]);
   transform: scale(1.03);
 }
 
-/* Book cover shown as an object on the shelf, not cropped */
+/* Book / album cover shown as an object on the shelf, not cropped */
 .portrait.is-cover {
-  display: grid;
-  place-items: center;
-  padding: 16px 0;
   background:
     radial-gradient(120% 120% at 50% 0%, rgba(24, 39, 36, 0.06), transparent 60%),
     var(--paper-alt);
 }
 
+/* Percentage heights don't resolve against an aspect-ratio parent, so the image
+   fell back to its intrinsic size and got clipped. Absolute positioning gives a
+   definite containing block; left/right + margin auto centers the sleeve. */
 .portrait.is-cover img {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
   width: auto;
-  height: 100%;
+  height: calc(100% - 32px);
+  max-width: 78%;
   object-fit: contain;
   box-shadow: 0 8px 20px rgba(24, 39, 36, 0.22);
 }

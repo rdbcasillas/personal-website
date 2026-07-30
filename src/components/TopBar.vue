@@ -103,9 +103,14 @@ onBeforeUnmount(() => observer?.disconnect());
 }
 
 @media (max-width: 680px) {
+  /* Stacked and centered on phones: logo over a centered nav row */
   .topbar {
-    align-items: flex-start;
     flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .nav {
+    justify-content: center;
   }
 }
 </style>
