@@ -10,6 +10,7 @@ import shot3dBrain from "../assets/previews/3dbrain.jpg";
 import previewAlgoma from "../assets/previews/tool-algoma.jpg";
 import previewCadence from "../assets/previews/tool-cadence.jpg";
 import previewNeetLeaks from "../assets/previews/explainer-neetleaks.jpg";
+import previewHamming from "../assets/previews/explainer-hamming.jpg";
 
 // Flagship, currently-active projects. Each shows a live snapshot of the site.
 const building = [
@@ -158,9 +159,18 @@ const explainers = [
     eyebrow: "India's biggest exam, broken twice",
     url: "https://neetleaks.netlify.app",
     preview: previewNeetLeaks,
-    meta: "25 min · July 2026",
+    meta: "July 2026",
     tagline:
       "In 2024 the exam that decides who becomes a doctor in India leaked. A committee wrote the fix, and the government promised the Supreme Court it would be implemented. In 2026 it leaked again, on a bigger scale. This is the story of how trust in an exam collapses.",
+  },
+  {
+    name: "You and Your Research",
+    eyebrow: "Richard Hamming · Bell Labs, 1986",
+    url: "https://explorables.netlify.app/you-and-your-research/",
+    preview: previewHamming,
+    meta: "July 2026",
+    tagline:
+      "Hamming's talk on why so few scientists do work that matters, and how to be one of the ones who do. I've always found it inspiring and wanted a version built for reading: the complete transcript split into sections, unfamiliar terms explained inline, and his compound-interest claim turned into a model you can drag.",
   },
 ];
 
@@ -478,8 +488,9 @@ useBoardReveal(sectionRef, [
     <!-- Interactive explainers -->
     <p class="block-label">Interactive explainers</p>
     <p class="tools-intro">
-      Stories told by scrolling, where the visuals carry the argument. Now that
-      building one is fast, I've been exploring what the form can do.
+      Long reads where the interface does some of the explaining: visuals that
+      carry the argument, models you can play with. Now that building one is
+      fast, I've been exploring what the form can do.
     </p>
     <div class="explainer-list">
       <a
