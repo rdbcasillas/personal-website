@@ -1,13 +1,13 @@
 <script setup>
 import { ref } from "vue";
 import { useBoardReveal } from "../composables/useBoardReveal.js";
-import imgDawkins from "../assets/previews/lineage-dawkins.jpg";
-import imgSapolsky from "../assets/previews/lineage-sapolsky.jpg";
-import imgBret from "../assets/previews/lineage-bretvictor.jpg";
-import imgSchmach from "../assets/previews/lineage-schmachtenberger.jpg";
-import imgGwern from "../assets/previews/lineage-gwern.png";
-import imgLesswrong from "../assets/previews/lineage-lesswrong.png";
-import imgBali from "../assets/previews/lineage-jalanjalan.jpg";
+import imgDawkins from "../assets/previews/lineage-dawkins.webp";
+import imgSapolsky from "../assets/previews/lineage-sapolsky.webp";
+import imgBret from "../assets/previews/lineage-bretvictor.webp";
+import imgSchmach from "../assets/previews/lineage-schmachtenberger.webp";
+import imgGwern from "../assets/previews/lineage-gwern.webp";
+import imgLesswrong from "../assets/previews/lineage-lesswrong.webp";
+import imgBali from "../assets/previews/lineage-jalanjalan.webp";
 
 // People whose work I fell into and never quite climbed out of. Each renders as
 // a catalogue card: a framed portrait (or the source it reached me through),

@@ -1,16 +1,16 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from "vue";
 import { useBoardReveal } from "../composables/useBoardReveal.js";
-import previewWorkshops from "../assets/previews/rationality-workshops.jpg";
-import previewResilience from "../assets/previews/rational-resilience.jpg";
-import previewPortal from "../assets/previews/portal.jpg";
-import previewSubstack from "../assets/previews/clear-and-muddy.jpg";
-import shotMouseBrainDev from "../assets/previews/mousebraindev.jpg";
-import shot3dBrain from "../assets/previews/3dbrain.jpg";
-import previewAlgoma from "../assets/previews/tool-algoma.jpg";
-import previewCadence from "../assets/previews/tool-cadence.jpg";
-import previewNeetLeaks from "../assets/previews/explainer-neetleaks.jpg";
-import previewHamming from "../assets/previews/explainer-hamming.jpg";
+import previewWorkshops from "../assets/previews/rationality-workshops.webp";
+import previewResilience from "../assets/previews/rational-resilience.webp";
+import previewPortal from "../assets/previews/portal.webp";
+import previewSubstack from "../assets/previews/clear-and-muddy.webp";
+import shotMouseBrainDev from "../assets/previews/mousebraindev.webp";
+import shot3dBrain from "../assets/previews/3dbrain.webp";
+import previewAlgoma from "../assets/previews/tool-algoma.webp";
+import previewCadence from "../assets/previews/tool-cadence.webp";
+import previewNeetLeaks from "../assets/previews/explainer-neetleaks.webp";
+import previewHamming from "../assets/previews/explainer-hamming.webp";
 
 // Flagship, currently-active projects. Each shows a live snapshot of the site.
 const building = [

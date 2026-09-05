@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
-import portraitUrl from "../assets/vatsal-workshop.jpeg";
+import portraitUrl from "../assets/vatsal-workshop.webp";
 
 defineEmits(["open-timeline"]);
 
@@ -274,9 +274,9 @@ onBeforeUnmount(() => {
     <div class="hero-copy">
       <h1 id="intro-title">Vatsal Mehra</h1>
       <p class="lede">
-        I build tools, run workshops, and design communities that help people
-        think more clearly, learn more deeply, and grow, intellectually and
-        emotionally.
+        I coach individuals, run workshops, build tools, and design communities
+        that help people think more clearly, learn more deeply, and make better
+        decisions about how to live and work.
       </p>
       <div class="hero-links" aria-label="Intro links">
         <a href="#timeline" class="hero-link" @click="$emit('open-timeline')">Open timeline</a>

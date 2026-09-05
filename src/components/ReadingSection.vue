@@ -1,10 +1,9 @@
 <script setup>
 import { ref } from "vue";
 import { useBoardReveal } from "../composables/useBoardReveal.js";
-import coverMetaphors from "../assets/previews/reading-metaphors.jpg";
-import coverEgan from "../assets/previews/reading-egan.jpg";
-import coverGhosh from "../assets/previews/reading-ghosh.jpg";
-import coverGoliath from "../assets/previews/reading-goliath.jpg";
+import coverMetaphors from "../assets/previews/reading-metaphors.webp";
+import coverEgan from "../assets/previews/reading-egan.webp";
+import coverNutmeg from "../assets/previews/reading-nutmeg.webp";
 
 // What's on the go right now. I usually have a few open at once. This is a
 // hand-kept list — update the array whenever the stack changes.
@@ -24,18 +23,11 @@ const reading = [
       "The practical companion to Egan's The Educated Mind: how to actually put the theory to work in a classroom.",
   },
   {
-    title: "Wild Fictions",
+    title: "The Nutmeg's Curse",
     author: "Amitav Ghosh",
-    cover: coverGhosh,
+    cover: coverNutmeg,
     note:
-      "I'd heard the name for years but never picked him up. Then I spotted this one in a bookstore and started reading. Just exploring the author for now.",
-  },
-  {
-    title: "Goliath's Curse",
-    author: "Luke Kemp",
-    cover: coverGoliath,
-    note:
-      "A history of collapse, and the main patterns worth watching for as our current systems strain.",
+      "I wanted to read Ghosh specifically, and the topic felt connected to what I'm already thinking about. He traces the planetary crisis back through colonialism and extraction, which isn't quite the metacrisis but sits close to it.",
   },
 ];
 
