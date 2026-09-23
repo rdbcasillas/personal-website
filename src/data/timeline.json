@@ -1,6 +1,6 @@
 {
   "startYear": 2006,
-  "endYear": 2026.6,
+  "endYear": 2026.75,
   "laneSchemes": {
     "where": {
       "label": "By domain",
@@ -155,7 +155,7 @@
     },
     {
       "start": 2024.67,
-      "end": 2026.6,
+      "end": 2026.75,
       "dates": "Sep 2024 – Present",
       "title": "Co-founder",
       "organization": "Portal",
@@ -168,7 +168,7 @@
     },
     {
       "start": 2024.84,
-      "end": 2026.6,
+      "end": 2026.75,
       "dates": "Nov 2024 – Present",
       "title": "Founder and Coach",
       "organization": "Rational Resilience",
@@ -178,7 +178,7 @@
     },
     {
       "start": 2025.58,
-      "end": 2026.6,
+      "end": 2026.75,
       "dates": "Aug 2025 – Present",
       "title": "Workshop Facilitator",
       "organization": "EA Infrastructure Fund",
@@ -200,6 +200,27 @@
       "details": [
         "Facilitating two Futurekind Fellowship cohorts.",
         "Helping build AI tools for animal welfare as part of the Builder Track."
+      ],
+      "lanes": { "where": "Pedagogy & Community", "how": "Teaching" },
+      "icon": null
+    },
+    {
+      "start": 2026.58,
+      "end": 2026.75,
+      "dates": "Aug 2026 – Sep 2026",
+      "title": "Facilitator",
+      "organization": "Education in an AI-Shaped Future",
+      "shortLabel": "AI & Education",
+      "summary": "A four-week online working group on how education should respond to AI.",
+      "details": [
+        "Planned a single cohort; interest ran well past that, so it became two, with eleven participants in all.",
+        "The mix included a primary school teacher, an AI safety researcher, an education policy consultant, PhD students, an architect, and people from education nonprofits and government programmes, joining from India, Southeast Asia, and the UK.",
+        "Four weekly sessions, one question each: where things are heading, what is still worth learning, the Indian context, and what is worth doing now.",
+        "Wrote up anonymised discussion notes, reviewed by participants before publication."
+      ],
+      "links": [
+        { "label": "Program page", "url": "https://aieducationfutures.netlify.app/" },
+        { "label": "Discussion notes", "url": "https://drive.google.com/file/d/1LTR-aCoCZnfSEkVqQQ4vByBHzATvuj2z/view" }
       ],
       "lanes": { "where": "Pedagogy & Community", "how": "Teaching" },
       "icon": null

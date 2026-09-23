@@ -39,7 +39,14 @@ const notes = {
       whether schooling, which we don't necessarily have to keep, should look
       anything like it does today. If the old jobs are gone, how do people find
       meaning and purpose? How do humans and AI collaborate to allow every human
-      to reach their full potential?</p>`,
+      to reach their full potential?</p>
+      <p>In August and September 2026 I ran a
+      <a href="https://aieducationfutures.netlify.app/" target="_blank"
+      rel="noopener noreferrer">working group</a> on exactly this: two cohorts,
+      eleven people, four weeks, one question a week. The
+      <a href="https://drive.google.com/file/d/1LTR-aCoCZnfSEkVqQQ4vByBHzATvuj2z/view"
+      target="_blank" rel="noopener noreferrer">discussion notes</a> are open to
+      read.</p>`,
   },
   collaborators: {
     eyebrow: "Looking for",
