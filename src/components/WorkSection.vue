@@ -191,16 +191,27 @@ const writing = {
 
 const talks = [
   {
+    title: "Widen the Model, Then Decide: Doing Good Amid the Dynamics of the Metacrisis",
+    venue: "EAGx India, Delhi · Talk",
+    date: "Sep 2026",
+    url: "https://drive.google.com/file/d/1dYSA4aeywRq5lvFjjOdbBCFxqlqKy1zm/view",
+    // Recording not out yet: link the slides and say so. When the video lands,
+    // point `url` at it and drop `cta` and `pending`.
+    cta: "Slides",
+    pending: "Video soon",
+  },
+  {
     title: "Planning Fallacy: Why We Underestimate Time and How to Fix It",
-    venue: "EAGx Delhi · Talk & Workshop",
+    venue: "EAGx India, Delhi · Talk & Workshop",
     date: "Dec 2025",
     url: "https://www.youtube.com/watch?v=1RSSnqo2uzQ",
   },
   {
     title: "Calibration & Cognitive Biases Workshop",
-    venue: "EAGx Bangalore",
+    venue: "EAGx India, Bangalore",
     date: "Oct 2024",
-    url: null,
+    url: "https://drive.google.com/file/d/1IkbPGg17kKXka98Zaw8IYbka-p9T4RlQ/view",
+    cta: "Slides",
   },
 ];
 
@@ -566,7 +577,8 @@ useBoardReveal(sectionRef, [
             <span class="sticky-title">{{ t.title }}</span>
             <span class="sticky-foot">
               <time>{{ t.date }}</time>
-              <span v-if="t.url" class="sticky-watch">Watch&nbsp;↗</span>
+              <span v-if="t.pending" class="sticky-pending">{{ t.pending }}</span>
+              <span v-if="t.url" class="sticky-watch">{{ t.cta || "Watch" }}&nbsp;↗</span>
             </span>
           </component>
         </div>
@@ -1272,6 +1284,15 @@ h3 {
 }
 
 .sticky-foot time {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* "Video soon": pushed right so it sits beside the link, not mid-row */
+.sticky-pending {
+  margin-left: auto;
   font-family: var(--mono);
   font-size: 11px;
   text-transform: uppercase;
