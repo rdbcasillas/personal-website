@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from "vue";
 import gsap from "gsap";
-import timelineData from "../data/timeline.json";
+import timelineData from "../data/timeline.js";
 
 const props = defineProps({
   visible: Boolean,
@@ -156,14 +156,15 @@ function chartLabel(entry) {
   return isPhone.value && entry.shortLabel ? entry.shortLabel : displayLabel(entry);
 }
 
-// Only label years that actually start/end an entry, capped at the present (2026)
+// Only label years that actually start/end an entry, capped at the present
+const presentYear = Math.floor(endYear);
 const relevantYears = computed(() => {
-  const years = new Set([2006, 2026]);
+  const years = new Set([startYear, presentYear]);
   entries.forEach((e) => {
     years.add(Math.round(e.start));
     if (e.end < endYear) years.add(Math.round(e.end));
   });
-  return [...years].filter((y) => y <= 2026).sort((a, b) => a - b);
+  return [...years].filter((y) => y <= presentYear).sort((a, b) => a - b);
 });
 
 function tickMark(year) {

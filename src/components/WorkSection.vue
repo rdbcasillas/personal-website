@@ -3,7 +3,9 @@ import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from "vue"
 import { useBoardReveal } from "../composables/useBoardReveal.js";
 import previewWorkshops from "../assets/previews/rationality-workshops.webp";
 import previewResilience from "../assets/previews/rational-resilience.webp";
+import videoResilience from "../assets/previews/rational-resilience.mp4";
 import previewPortal from "../assets/previews/portal.webp";
+import previewEpistemic from "../assets/previews/epistemic-experiments.webp";
 import previewSubstack from "../assets/previews/substack-latest.webp";
 import latestEssay from "../data/substack-latest.json";
 import shotMouseBrainDev from "../assets/previews/mousebraindev.webp";
@@ -19,20 +21,31 @@ import previewHamming from "../assets/previews/explainer-hamming.webp";
 // Flagship, currently-active projects. Each shows a live snapshot of the site.
 const building = [
   {
+    name: "Rational Resilience",
+    status: "Active",
+    url: "https://rationalresilience.org",
+    // The site's hero sketch drawing itself; `preview` is the finished
+    // drawing and doubles as the video's poster.
+    preview: previewResilience,
+    video: videoResilience,
+    tagline:
+      "One-to-one coaching for working through messy decisions, understanding yourself better, and making progress on what matters to you.",
+  },
+  {
+    name: "Epistemic Experiments",
+    status: "Active",
+    url: "https://www.epistemic-experiments.org",
+    preview: previewEpistemic,
+    tagline:
+      "A small community for testing better ways to think, talk, and learn together. I run it with three friends, hosting online sessions and retreats.",
+  },
+  {
     name: "Rationality Workshops",
     status: "Active",
     url: "https://rationalityworkshops.com",
     preview: previewWorkshops,
     tagline:
       "Workshops on practical rationality: clearer thinking, calibration, and better decisions.",
-  },
-  {
-    name: "Rational Resilience",
-    status: "Active",
-    url: "https://rationalresilience.org",
-    preview: previewResilience,
-    tagline:
-      "Coaching for better decisions, resilience, and emotional awareness.",
   },
   {
     name: "Portal",
@@ -441,6 +454,44 @@ onBeforeUnmount(() => {
 });
 
 const sectionRef = ref(null);
+
+// Animated card previews (a `video` on a Tending entry): play once when the
+// card is properly in view, rest on the last frame, and replay on hover.
+// With reduced motion the poster, which is the finished frame, is all you get.
+const reducedMotion =
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function playFromStart(video) {
+  if (reducedMotion || !video || (!video.paused && !video.ended)) return;
+  video.currentTime = 0;
+  // play() rejects where autoplay is blocked; the poster stays up instead.
+  video.play().catch(() => {});
+}
+
+function replayPreview(event) {
+  playFromStart(event.currentTarget.querySelector("video"));
+}
+
+let previewObserver = null;
+onMounted(() => {
+  if (reducedMotion || typeof IntersectionObserver === "undefined") return;
+  previewObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        previewObserver.unobserve(entry.target);
+        playFromStart(entry.target);
+      });
+    },
+    { threshold: 0.75 }
+  );
+  sectionRef.value
+    ?.querySelectorAll(".preview-video")
+    .forEach((v) => previewObserver.observe(v));
+});
+onBeforeUnmount(() => previewObserver?.disconnect());
+
 useBoardReveal(sectionRef, [
   ".building-card",
   ".tool-card",
@@ -468,9 +519,20 @@ useBoardReveal(sectionRef, [
         :href="p.url"
         target="_blank"
         rel="noopener"
+        @mouseenter="replayPreview"
       >
         <span class="preview">
-          <img :src="p.preview" :alt="`${p.name} website preview`" loading="lazy" />
+          <video
+            v-if="p.video"
+            class="preview-video"
+            :src="p.video"
+            :poster="p.preview"
+            :aria-label="`${p.name} website preview`"
+            muted
+            playsinline
+            preload="none"
+          ></video>
+          <img v-else :src="p.preview" :alt="`${p.name} website preview`" loading="lazy" />
         </span>
         <span class="building-body">
           <span class="building-head">
@@ -877,7 +939,9 @@ h3 {
   background: var(--paper-alt);
 }
 
-.preview img {
+.preview img,
+.preview video {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -885,7 +949,14 @@ h3 {
   transition: transform 0.4s ease;
 }
 
-.building-card:hover .preview img {
+/* iOS paints its own play button over a video it declines to autoplay
+   (Low Power Mode); the poster alone is the right fallback there. */
+.preview video::-webkit-media-controls-start-playback-button {
+  display: none;
+}
+
+.building-card:hover .preview img,
+.building-card:hover .preview video {
   transform: scale(1.04);
 }
 

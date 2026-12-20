@@ -6,7 +6,7 @@ Each entry needs:
 
 - `lane`: One of the lane names listed in `lanes`.
 - `start`: Decimal year used for positioning.
-- `end`: Decimal year used for positioning.
+- `end`: Decimal year used for positioning, or `null` for something still running. `timeline.js` (what the components import) fills in today's date for `null` and ends the chart there, so there is no end year to maintain. Write "Present" in `dates` for these.
 - `dates`: Human-readable date range shown on the card.
 - `title`: Role, degree, or project name.
 - `organization`: Institution, company, or project.

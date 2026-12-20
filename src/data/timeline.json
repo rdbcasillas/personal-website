@@ -1,6 +1,5 @@
 {
   "startYear": 2006,
-  "endYear": 2026.75,
   "laneSchemes": {
     "where": {
       "label": "By domain",
@@ -155,7 +154,7 @@
     },
     {
       "start": 2024.67,
-      "end": 2026.75,
+      "end": null,
       "dates": "Sep 2024 – Present",
       "title": "Co-founder",
       "organization": "Portal",
@@ -168,23 +167,33 @@
     },
     {
       "start": 2024.84,
-      "end": 2026.75,
+      "end": null,
       "dates": "Nov 2024 – Present",
       "title": "Founder and Coach",
       "organization": "Rational Resilience",
-      "summary": "Coaching for better decisions, resilience, and emotional awareness.",
+      "summary": "One-to-one coaching for working through messy decisions, understanding yourself better, and making progress on what matters to you.",
+      "details": [
+        "Coaching individuals, founders and leaders on career uncertainty, major decisions, motivation, habits, relationships and other life challenges.",
+        "Sessions are an hour, online. We take time to understand the person's relationship with the problem, and on many occasions people discover along the way that the problem is actually a different one.",
+        "Once a framing fits better, we design a small experiment to run in real life before the next session, then adjust based on what actually happened.",
+        "No single fixed formula: the approach draws on rationality, psychology, emotional exploration and practical experimentation, with parts work and authentic relating practices where they help.",
+        "The aim is for people to build trust in themselves, not to depend on a weekly call."
+      ],
+      "links": [
+        { "label": "rationalresilience.org", "url": "https://rationalresilience.org" }
+      ],
       "lanes": { "where": "Pedagogy & Community", "how": "Teaching" },
       "icon": null
     },
     {
       "start": 2025.58,
-      "end": 2026.75,
-      "dates": "Aug 2025 – Present",
+      "end": 2026.67,
+      "dates": "Aug 2025 – Aug 2026",
       "title": "Workshop Facilitator",
       "organization": "EA Infrastructure Fund",
       "summary": "Rationality workshops in Bangalore and Hyderabad.",
       "details": [
-        "Designing and running 12 hands-on workshops in Bangalore and Hyderabad on thinking clearer, deciding better, and catching biases.",
+        "Designed and ran 12 hands-on workshops in Bangalore and Hyderabad on thinking clearer, deciding better, and catching biases.",
         "Grant-funded work, delivered as a contractor with Effective Ventures."
       ],
       "lanes": { "where": "Pedagogy & Community", "how": "Teaching" },

@@ -21,6 +21,7 @@ const TARGETS = {
   "rationality-workshops": 764,
   "rational-resilience": 762,
   portal: 762,
+  "epistemic-experiments": 762,
   "tool-algoma": 718,
   "tool-cadence": 718,
   "explainer-erased": 988,

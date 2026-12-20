@@ -2,7 +2,7 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import timelineData from "../data/timeline.json";
+import timelineData from "../data/timeline.js";
 import RadialTimeline from "./RadialTimeline.vue";
 
 gsap.registerPlugin(ScrollTrigger);
