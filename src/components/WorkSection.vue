@@ -4,7 +4,8 @@ import { useBoardReveal } from "../composables/useBoardReveal.js";
 import previewWorkshops from "../assets/previews/rationality-workshops.webp";
 import previewResilience from "../assets/previews/rational-resilience.webp";
 import previewPortal from "../assets/previews/portal.webp";
-import previewSubstack from "../assets/previews/clear-and-muddy.webp";
+import previewSubstack from "../assets/previews/substack-latest.webp";
+import latestEssay from "../data/substack-latest.json";
 import shotMouseBrainDev from "../assets/previews/mousebraindev.webp";
 import shot3dBrain from "../assets/previews/3dbrain.webp";
 import previewAlgoma from "../assets/previews/tool-algoma.webp";
@@ -210,13 +211,9 @@ const writing = {
   url: "https://vats.substack.com",
   tagline:
     "Essays on thinking, learning, and the things I'm working through.",
-  latest: {
-    title: "Why Do I Want What I Want?",
-    blurb:
-      "A messy attempt to distinguish what I'm chasing from what I actually care about.",
-    date: "Jun 5, 2026",
-    url: "https://vats.substack.com/p/why-do-i-want-what-i-want",
-  },
+  // The newest essay and its cover (previewSubstack). Not hand-edited:
+  // refresh both with scripts/capture-substack.mjs.
+  latest: latestEssay,
 };
 
 const talks = [
@@ -587,7 +584,7 @@ useBoardReveal(sectionRef, [
           </span>
           <span class="polaroid-caption">
             <span class="polaroid-eyebrow">{{ writing.name }} · Substack</span>
-            <span class="polaroid-title">Latest: “{{ writing.latest.title }}”</span>
+            <span class="polaroid-title">Latest essay: “{{ writing.latest.title }}”</span>
             <span class="visit">Read&nbsp;↗</span>
           </span>
         </a>
@@ -1219,7 +1216,6 @@ h3 {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: top center;
 }
 
 .polaroid-caption {

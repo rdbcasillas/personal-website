@@ -28,7 +28,7 @@ const TARGETS = {
   "explainer-bathtub": 988,
   "explainer-neetleaks": 988,
   "explainer-hamming": 988,
-  "clear-and-muddy": 1344,
+  "substack-latest": 1344,
   mousebraindev: 1060,
   "3dbrain": 1058,
   "lineage-bretvictor": 760,
