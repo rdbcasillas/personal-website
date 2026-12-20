@@ -9,6 +9,9 @@ import shotMouseBrainDev from "../assets/previews/mousebraindev.webp";
 import shot3dBrain from "../assets/previews/3dbrain.webp";
 import previewAlgoma from "../assets/previews/tool-algoma.webp";
 import previewCadence from "../assets/previews/tool-cadence.webp";
+import previewErased from "../assets/previews/explainer-erased.webp";
+import previewPolycrisis from "../assets/previews/explainer-polycrisis.webp";
+import previewBathtub from "../assets/previews/explainer-bathtub.webp";
 import previewNeetLeaks from "../assets/previews/explainer-neetleaks.webp";
 import previewHamming from "../assets/previews/explainer-hamming.webp";
 
@@ -154,6 +157,33 @@ const tools = [
 // Long-form interactive pieces. Expect this list to grow; each entry is a
 // standalone site, so `preview` comes from scripts/capture-explainers.mjs.
 const explainers = [
+  {
+    name: "Erased from the Roll",
+    eyebrow: "How do you delete 13 crore voters?",
+    url: "https://explorables.netlify.app/erased-from-the-roll/",
+    preview: previewErased,
+    meta: "October 2026",
+    tagline:
+      "India's Election Commission has removed more than 13 crore names from draft voter lists, about 1 in 7. Two of the Commission's three members say important decisions were taken without them. This is the story of how a clean-up of voter lists turned into a demand that the Chief Election Commissioner resign.",
+  },
+  {
+    name: "Polycrisis in Brief",
+    eyebrow: "A visual summary of a 2025 review article",
+    url: "https://explorables.netlify.app/polycrisis/",
+    preview: previewPolycrisis,
+    meta: "September 2026",
+    tagline:
+      "We're often told we live in a \"polycrisis\". This walks through one careful paper on what that word should mean: what makes today's crises tangle together, when a crisis really starts, and what helps. Six short chapters, about 12 minutes.",
+  },
+  {
+    name: "The Climate Bathtub",
+    eyebrow: "The question most MIT grad students got wrong",
+    url: "https://explorables.netlify.app/climate-bathtub/",
+    preview: previewBathtub,
+    meta: "September 2026",
+    tagline:
+      "Carbon dioxide builds up in the atmosphere the way water fills a bathtub. As long as more flows in than drains out, the level keeps rising, even while the tap is being turned down. You work through it by drawing predictions and moving sliders, first with a tank of water and then with the atmosphere.",
+  },
   {
     name: "The NEET Leaks",
     eyebrow: "India's biggest exam, broken twice",
@@ -526,6 +556,14 @@ useBoardReveal(sectionRef, [
         </span>
       </a>
     </div>
+    <a
+      class="board-link"
+      href="https://explorables.netlify.app"
+      target="_blank"
+      rel="noopener"
+    >
+      See all explainers&nbsp;↗
+    </a>
 
     <!-- Writing & talks: corkboard -->
     <p class="block-label">Writing &amp; talks</p>

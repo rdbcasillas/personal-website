@@ -1,33 +1,25 @@
 <script setup>
 import { ref } from "vue";
 import { useBoardReveal } from "../composables/useBoardReveal.js";
-import coverMetaphors from "../assets/previews/reading-metaphors.webp";
-import coverEgan from "../assets/previews/reading-egan.webp";
-import coverNutmeg from "../assets/previews/reading-nutmeg.webp";
+import coverAgainstMethod from "../assets/previews/reading-against-method.webp";
+import coverResonance from "../assets/previews/reading-resonance.webp";
 
 // What's on the go right now. I usually have a few open at once. This is a
 // hand-kept list — update the array whenever the stack changes.
 const reading = [
   {
-    title: "Metaphors We Live By",
-    author: "George Lakoff & Mark Johnson",
-    cover: coverMetaphors,
+    title: "Against Method",
+    author: "Paul Feyerabend",
+    cover: coverAgainstMethod,
     note:
-      "Metaphors are a window into how we actually think. I'm reading it as a co-reading group with a couple of friends, a few chapters at a time. Kieran Egan's case that they're badly under-used in education, and that we should be teaching kids to build them on purpose, was the other nudge.",
+      "I kept seeing it mentioned in post-rationalist circles. I've been wanting to explore the criticisms of scientific materialism and the alternatives to it, and to understand what anarchism really means when it replaces rationalism in the theory of knowledge.",
   },
   {
-    title: "An Imaginative Approach to Teaching",
-    author: "Kieran Egan",
-    cover: coverEgan,
+    title: "Resonance",
+    author: "Hartmut Rosa",
+    cover: coverResonance,
     note:
-      "The practical companion to Egan's The Educated Mind: how to actually put the theory to work in a classroom.",
-  },
-  {
-    title: "The Nutmeg's Curse",
-    author: "Amitav Ghosh",
-    cover: coverNutmeg,
-    note:
-      "I wanted to read Ghosh specifically, and the topic felt connected to what I'm already thinking about. He traces the planetary crisis back through colonialism and extraction, which isn't quite the metacrisis but sits close to it.",
+      "I came across Rosa's name on a podcast, then watched a short lecture of his. He gives a nice vocabulary to something I've been thinking about around the metacrisis. I also want to bring more resonance into my coaching practice, the kind people feel with the world and with themselves, so I want to understand how he thinks about it.",
   },
 ];
 
