@@ -4,6 +4,12 @@ import portraitUrl from "../assets/vatsal-workshop.webp";
 
 defineEmits(["open-timeline"]);
 
+// A short loose end of string curling away from each note's pin.
+function tailPath(t, i) {
+  const f = i % 2 ? -1 : 1;
+  return `M${t.x2},${t.y2} q${5 * f},-10 ${13 * f},-9 q${6 * f},1 ${5 * f},7`;
+}
+
 // --- Expandable "what I mean" notes ---------------------------------------
 // Each hero phrase that needs more than a sentence opens a larger note (the
 // note "pulled off the board") with a longer plain-language explanation.
@@ -126,10 +132,13 @@ const threadPaths = computed(() =>
   })
 );
 
-function pinPoint(el, board) {
-  // Top-center of the element, nudged up to the pushpin head
-  const r = el.getBoundingClientRect();
-  return [r.left - board.left + r.width / 2, r.top - board.top - 1];
+function pinPoint(el) {
+  // Centre of the pushpin head: top-centre of the paper, 1px up. Read from the
+  // layout box (offset*), NOT getBoundingClientRect: the papers are rotated and
+  // swaying, and a rotated box's bounding rect drifts away from the pin by
+  // several px. The pin is the rotation pivot, so in layout terms it never
+  // moves. offsetParent is the board, the same box the thread SVG fills.
+  return [el.offsetLeft + el.offsetWidth / 2, el.offsetTop - 1];
 }
 
 function computeThreads() {
@@ -140,7 +149,7 @@ function computeThreads() {
   if (board.width === 0) return;
   boardSize.value = { w: board.width, h: board.height };
 
-  const start = pinPoint(portraitEl, board);
+  const start = pinPoint(portraitEl);
   const targets = [
     { el: greenRef.value, color: "var(--green)" },
     { el: blueRef.value, color: "var(--blue)" },
@@ -150,7 +159,7 @@ function computeThreads() {
   threads.value = targets
     .filter((t) => t.el)
     .map(({ el, color }) => {
-      const end = pinPoint(el, board);
+      const end = pinPoint(el);
       // Quadratic curve with a little sag, so threads hang like real string
       const dist = Math.hypot(end[0] - start[0], end[1] - start[1]);
       const sag = Math.min(44, Math.max(14, dist * 0.12));
@@ -233,8 +242,14 @@ onMounted(() => {
   computeThreads();
   if (typeof ResizeObserver !== "undefined" && boardRef.value) {
     resizeObserver = new ResizeObserver(computeThreads);
-    resizeObserver.observe(boardRef.value);
+    // Watch the papers too, not just the board: the two lower notes are
+    // anchored by their bottom edge, so when their text reflows (a web font
+    // arriving late is enough) the pin moves while the board stays the same size.
+    for (const el of [boardRef, portraitRef, greenRef, blueRef, coralRef]) {
+      if (el.value) resizeObserver.observe(el.value);
+    }
   }
+  document.fonts?.ready.then(computeThreads);
   window.addEventListener("resize", computeThreads);
 
   if (reduceMotion) return;
@@ -293,7 +308,10 @@ onBeforeUnmount(() => {
 
     <div class="field-board" ref="boardRef" aria-label="Current field notes">
       <figure class="portrait-pin" ref="portraitRef">
-        <img :src="portraitUrl" alt="Portrait of Vatsal Mehra" />
+        <span class="photo">
+          <img :src="portraitUrl" alt="Portrait of Vatsal Mehra" />
+        </span>
+        <figcaption class="portrait-caption">Delhi, 2025</figcaption>
       </figure>
 
       <svg
@@ -302,9 +320,13 @@ onBeforeUnmount(() => {
         aria-hidden="true"
       >
         <g v-for="(t, i) in threadPaths" :key="i">
+          <!-- string: soft shadow on the page, the strand, a twist highlight,
+               and a loose end curling off the note's pin -->
+          <path class="thread-shadow" :d="t.d" />
           <path class="thread-line" :d="t.d" :stroke="t.color" />
-          <circle class="thread-dot" :cx="t.x1" :cy="t.y1" r="3.5" />
-          <circle class="thread-dot" :cx="t.x2" :cy="t.y2" r="3.5" />
+          <path class="thread-twist" :d="t.d" />
+          <path class="thread-line" :d="tailPath(t, i)" :stroke="t.color" />
+          <path class="thread-twist" :d="tailPath(t, i)" />
         </g>
       </svg>
 
@@ -330,7 +352,7 @@ onBeforeUnmount(() => {
       <div class="artifact artifact-blue" ref="blueRef">
         <span class="board-pin board-pin-blue" aria-hidden="true"></span>
         <span>Mode</span>
-        <p>Building at the edges of education, technology, and community.</p>
+        <p>Running small experiments, alone and with others, and paying attention to what happens.</p>
       </div>
 
       <div class="artifact artifact-coral" ref="coralRef">
@@ -412,18 +434,11 @@ onBeforeUnmount(() => {
   border-color: var(--ink);
 }
 
+/* Nothing frames the board: the papers are pinned straight onto the page. */
 .field-board {
   position: relative;
   min-height: 620px;
   padding: 28px;
-  border: 1px solid var(--line);
-  background:
-    linear-gradient(90deg, rgba(24, 39, 36, 0.05) 1px, transparent 1px),
-    linear-gradient(180deg, rgba(24, 39, 36, 0.05) 1px, transparent 1px),
-    rgba(255, 250, 240, 0.55);
-  background-size: 28px 28px;
-  box-shadow: 0 24px 80px rgba(24, 39, 36, 0.12);
-  overflow: hidden;
 }
 
 .portrait-pin {
@@ -433,9 +448,10 @@ onBeforeUnmount(() => {
   z-index: 2;
   width: 190px;
   margin: 0;
-  padding: 12px;
+  padding: 11px 11px 0;
   background: #fffdf8;
-  box-shadow: 0 18px 40px rgba(24, 39, 36, 0.14);
+  filter: drop-shadow(0 1px 1px rgba(24, 39, 36, 0.2))
+    drop-shadow(0 16px 22px rgba(24, 39, 36, 0.16));
   transform: rotate(-4deg);
   /* swings from the pushpin; JS may take over the transform for wind sway */
   transform-origin: top center;
@@ -454,12 +470,60 @@ onBeforeUnmount(() => {
   transform: translateX(-50%);
 }
 
-.portrait-pin img {
+/* The photo is printed as a two-colour duotone: greyscale and lifted, then
+   "multiply" against the paper tone sets the highlights and a "lighten" layer
+   floors the shadows at deep green. It pulls a dark auditorium shot into the
+   site's palette. */
+.photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  background: #f1ead6;
+}
+
+.photo img {
   display: block;
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
-  filter: saturate(0.92) contrast(1.05);
+  filter: grayscale(1) brightness(1.5) contrast(1.12);
+  mix-blend-mode: multiply;
+}
+
+.photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #0d4a3f;
+  mix-blend-mode: lighten;
+  pointer-events: none;
+}
+
+/* a faint print screen over the top */
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background-image: radial-gradient(circle at 1.5px 1.5px, rgba(13, 74, 63, 0.5) 0.6px, transparent 1.1px);
+  background-size: 3px 3px;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* Handwritten on the polaroid's white strip. System handwriting faces, so the
+   exact hand differs by platform (Bradley Hand on Apple devices). */
+.portrait-caption {
+  padding: 7px 0 9px;
+  color: #2c3b38;
+  font-family: "Bradley Hand", "Segoe Print", "Ink Free", cursive;
+  font-size: 17px;
+  line-height: 1.2;
+  text-align: center;
+  transform: rotate(-1.5deg);
 }
 
 .thread-map {
@@ -473,14 +537,25 @@ onBeforeUnmount(() => {
 
 .thread-line {
   fill: none;
-  stroke-width: 2.5;
+  stroke-width: 1.9;
   stroke-linecap: round;
-  opacity: 0.7;
+  opacity: 0.95;
 }
 
-.thread-dot {
-  fill: var(--ink);
-  opacity: 0.55;
+.thread-shadow {
+  fill: none;
+  stroke: rgba(24, 39, 36, 0.3);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  transform: translate(3px, 6px);
+  filter: blur(2.2px);
+}
+
+.thread-twist {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 1;
+  stroke-dasharray: 1.8 2.8;
 }
 
 /* Pushpins on the artifact cards — thread endpoints attach here */
@@ -511,19 +586,31 @@ onBeforeUnmount(() => {
 .board-pin-blue { background: var(--blue); }
 .board-pin-coral { background: var(--coral); }
 
+/* Each note is a different kind of paper. The sheet is drawn on ::before so it
+   can be cut to shape (torn edge, tag corners) without clipping the pushpin,
+   and the shadow is a drop-shadow so it follows that shape. */
 .artifact {
   position: absolute;
   z-index: 2;
   width: min(230px, 40%);
   padding: 16px;
-  border: 1px solid rgba(24, 39, 36, 0.14);
-  box-shadow: 0 14px 30px rgba(24, 39, 36, 0.1);
+  filter: drop-shadow(0 1px 1px rgba(24, 39, 36, 0.2))
+    drop-shadow(0 12px 16px rgba(24, 39, 36, 0.13));
   /* each note swings from its pushpin under the wind sway */
   transform-origin: top center;
   will-change: transform;
 }
 
-.artifact span:not(.board-pin) {
+.artifact::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+/* the card's label. Direct children only: a bare descendant selector also
+   catches the question text and cues and out-ranks their own rules */
+.artifact > span:not(.board-pin) {
   display: block;
   margin-bottom: 8px;
   color: var(--muted);
@@ -541,12 +628,25 @@ onBeforeUnmount(() => {
   line-height: 1.2;
 }
 
+/* a) ruled index card */
 .artifact-green {
   right: 28px;
   top: 42px;
-  width: min(262px, 46%);
-  background: var(--paper-alt);
+  width: min(280px, 48%);
+  padding: 15px 18px 12px;
   transform: rotate(2deg);
+}
+
+.artifact-green::before {
+  border-radius: 2px;
+  background:
+    linear-gradient(rgba(201, 82, 61, 0.75), rgba(201, 82, 61, 0.75)) 0 41px / 100% 1px no-repeat,
+    repeating-linear-gradient(180deg, transparent 0 21px, rgba(44, 111, 147, 0.2) 21px 22px) 0 42px / 100% 100% no-repeat,
+    #fbf8ef;
+}
+
+.artifact-green > span:not(.board-pin) {
+  margin-bottom: 14px;
 }
 
 /* Two current questions as pinned bullets */
@@ -556,7 +656,6 @@ onBeforeUnmount(() => {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 11px;
 }
 
 .q-list li {
@@ -575,15 +674,14 @@ onBeforeUnmount(() => {
   background: var(--green);
 }
 
+/* 22px line-height throughout the card so the text sits on its ruling */
 .q-text {
   display: block;
+  margin: 0;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: 16.5px;
-  line-height: 1.24;
-  text-transform: none;
-  letter-spacing: 0;
-  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
 }
 
 /* Click target for the "what I mean" notes — a bare text button */
@@ -602,16 +700,17 @@ onBeforeUnmount(() => {
 
 .note-cue {
   display: inline-block;
-  margin-top: 5px;
+  margin: 0;
   font-family: var(--mono);
   font-size: 10.5px;
+  line-height: 22px;
   letter-spacing: 0.02em;
-  text-transform: none;
-  opacity: 0.72;
+  opacity: 0.85;
   transition: opacity 0.18s ease;
 }
 .note-cue-green { color: var(--green); }
-.note-cue-coral { color: var(--coral); }
+/* brick, not the site coral: coral is too faint on kraft */
+.note-cue-coral { color: #9a3317; }
 
 .note-trigger:hover .q-text {
   text-decoration: underline;
@@ -634,15 +733,15 @@ onBeforeUnmount(() => {
 }
 
 .wicked-link {
-  color: var(--coral);
+  color: #9a3317;
   text-decoration: none;
-  border-bottom: 1.5px solid color-mix(in srgb, var(--coral) 55%, transparent);
+  border-bottom: 1.5px solid rgba(154, 51, 23, 0.55);
   padding-bottom: 0.5px;
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 .wicked-link:hover {
-  border-bottom-color: var(--coral);
-  background: color-mix(in srgb, var(--coral) 12%, transparent);
+  border-bottom-color: #9a3317;
+  background: rgba(154, 51, 23, 0.12);
 }
 
 /* --- "Pulled note" overlay ------------------------------------------------ */
@@ -784,18 +883,44 @@ onBeforeUnmount(() => {
   }
 }
 
+/* b) typed slip, torn off along the bottom */
 .artifact-blue {
   left: 28px;
   bottom: 36px;
-  background: #eef6fb;
+  width: min(250px, 42%);
+  padding: 16px 18px 22px;
   transform: rotate(1.5deg);
 }
 
+.artifact-blue::before {
+  background: #f6f3ea;
+  clip-path: polygon(0 0, 100% 0, 100.0% calc(100% - 5px), 95.5% calc(100% - 2px), 90.9% calc(100% - 2px), 86.4% calc(100% - 0px), 81.8% calc(100% - 1px), 77.3% calc(100% - 1px), 72.7% calc(100% - 5px), 68.2% calc(100% - 0px), 63.6% calc(100% - 3px), 59.1% calc(100% - 0px), 54.5% calc(100% - 1px), 50.0% calc(100% - 2px), 45.5% calc(100% - 2px), 40.9% calc(100% - 1px), 36.4% calc(100% - 3px), 31.8% calc(100% - 1px), 27.3% calc(100% - 2px), 22.7% calc(100% - 0px), 18.2% calc(100% - 1px), 13.6% calc(100% - 3px), 9.1% calc(100% - 0px), 4.5% calc(100% - 2px), 0.0% calc(100% - 0px));
+}
+
+.artifact-blue p {
+  color: #25322f;
+  font-family: var(--type-alt);
+  font-size: 17px;
+  line-height: 1.38;
+}
+
+/* c) kraft tag */
 .artifact-coral {
   right: 28px;
   bottom: 36px;
-  background: #fff0eb;
+  padding: 22px 18px 16px;
   transform: rotate(-2deg);
+}
+
+.artifact-coral::before {
+  background:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E"),
+    #dcc7a1;
+  clip-path: polygon(24px 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%, 0 24px);
+}
+
+.artifact-coral > span:not(.board-pin) {
+  color: #5d4d33;
 }
 
 @media (max-width: 960px) {
