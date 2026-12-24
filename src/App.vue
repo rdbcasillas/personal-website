@@ -5,6 +5,8 @@ import HeroSection from "./components/HeroSection.vue";
 import WorkSection from "./components/WorkSection.vue";
 import TimelineSection from "./components/TimelineSection.vue";
 import ReadingSection from "./components/ReadingSection.vue";
+import PracticeSection from "./components/PracticeSection.vue";
+import ArchiveSection from "./components/ArchiveSection.vue";
 import LineageSection from "./components/LineageSection.vue";
 import ConnectSection from "./components/ConnectSection.vue";
 
@@ -24,6 +26,8 @@ function openTimeline() {
     <TimelineSection ref="timelineRef" />
     <WorkSection />
     <ReadingSection />
+    <PracticeSection />
+    <ArchiveSection />
     <LineageSection />
     <ConnectSection />
   </main>
