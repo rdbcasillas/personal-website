@@ -1,4 +1,5 @@
 <script setup>
+import InkSketch from "./InkSketch.vue";
 import { ref } from "vue";
 import { useBoardReveal } from "../composables/useBoardReveal.js";
 import coverAgainstMethod from "../assets/previews/reading-against-method.webp";
@@ -29,6 +30,7 @@ useBoardReveal(sectionRef, [".read-item"]);
 
 <template>
   <section class="reading-section" id="reading" ref="sectionRef">
+    <InkSketch scene="reading" />
     <div class="section-intro">
       <p class="kicker">Reading</p>
       <h2>Currently reading.</h2>

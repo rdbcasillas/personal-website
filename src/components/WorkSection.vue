@@ -1,5 +1,6 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from "vue";
+import InkSketch from "./InkSketch.vue";
+import { ref, nextTick, onMounted, onBeforeUnmount } from "vue";
 import { useBoardReveal } from "../composables/useBoardReveal.js";
 import previewWorkshops from "../assets/previews/rationality-workshops.webp";
 import previewResilience from "../assets/previews/rational-resilience.webp";
@@ -292,6 +293,35 @@ onMounted(() => {
 });
 onBeforeUnmount(() => previewObserver?.disconnect());
 
+// Phones show the cards in a compact form with a thumbnail. There, a tap on a
+// card opens it up (the picture grows to full width). Once open, its "Visit"
+// link goes to the site and a tap anywhere else on it, the picture included,
+// closes it again; opening one closes whichever was open. Wider screens are
+// untouched: one click goes straight to the site.
+const openCard = ref(null);
+const compactCards =
+  typeof window !== "undefined" ? window.matchMedia("(max-width: 560px)") : null;
+
+function onCardTap(event, key) {
+  if (!compactCards?.matches) return;
+  if (openCard.value === key) {
+    // open already: "Visit" goes to the site, a tap anywhere else closes it
+    if (event.target.closest(".visit")) return;
+    event.preventDefault();
+    openCard.value = null;
+    return;
+  }
+  event.preventDefault();
+  const card = event.currentTarget;
+  const before = card.getBoundingClientRect().top;
+  openCard.value = key;
+  nextTick(() => {
+    // a card closing higher up would drag this one away from the finger
+    window.scrollBy({ top: card.getBoundingClientRect().top - before, behavior: "instant" });
+    playFromStart(card.querySelector("video"));
+  });
+}
+
 useBoardReveal(sectionRef, [
   ".building-card",
   ".tool-card",
@@ -302,6 +332,7 @@ useBoardReveal(sectionRef, [
 
 <template>
   <section class="section work-section" id="work" ref="sectionRef">
+    <InkSketch scene="work" />
     <div class="section-intro">
       <p class="kicker">Work</p>
       <h2>Things I'm building, writing, and exploring.</h2>
@@ -314,10 +345,12 @@ useBoardReveal(sectionRef, [
         v-for="p in building"
         :key="p.name"
         class="building-card"
+        :class="{ 'is-open': openCard === p.name }"
         :href="p.url"
         target="_blank"
         rel="noopener"
         @mouseenter="replayPreview"
+        @click="onCardTap($event, p.name)"
       >
         <span class="preview">
           <video
@@ -354,9 +387,11 @@ useBoardReveal(sectionRef, [
         v-for="t in tools"
         :key="t.name"
         class="tool-card"
+        :class="{ 'is-open': openCard === t.name }"
         :href="t.url"
         target="_blank"
         rel="noopener"
+        @click="onCardTap($event, t.name)"
       >
         <span class="preview">
           <img
@@ -395,9 +430,11 @@ useBoardReveal(sectionRef, [
         v-for="e in explainers"
         :key="e.name"
         class="explainer-card"
+        :class="{ 'is-open': openCard === e.name }"
         :href="e.url"
         target="_blank"
         rel="noopener"
+        @click="onCardTap($event, e.name)"
       >
         <span class="preview">
           <img :src="e.preview" :alt="`${e.name} preview`" loading="lazy" />
@@ -1046,6 +1083,151 @@ h3 {
   text-transform: uppercase;
   color: var(--ink);
   border-bottom: 1px solid currentColor;
+}
+
+/* Phones: the three kinds of card fold down to a compact form, a thumbnail
+   beside the title with the blurb underneath, about half the height of the
+   stacked version. The card bodies dissolve (display: contents) so their
+   children can sit on the card's own grid. */
+@media (max-width: 560px) {
+  .building-grid,
+  .tools-grid {
+    gap: 16px;
+  }
+  .explainer-list {
+    gap: 14px;
+  }
+
+  .building-card,
+  .tool-card,
+  .explainer-card {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    column-gap: 14px;
+    row-gap: 6px;
+    align-items: start;
+    padding: 14px 16px 16px;
+  }
+
+  .building-card .preview,
+  .tool-card .preview,
+  .explainer-card .preview {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    flex: none;
+    width: 104px;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--line);
+  }
+
+  .building-body,
+  .tool-body,
+  .explainer-body {
+    display: contents;
+  }
+
+  .tool-eyebrow,
+  .building-head,
+  .tool-head {
+    grid-column: 2;
+  }
+  /* the name, with its badge tucked underneath instead of pushed to the side */
+  .building-head,
+  .tool-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .building-card h3,
+  .tool-card h3,
+  .explainer-card h3 {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+
+  .building-card p,
+  .tool-card p,
+  .explainer-card p {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  .building-card .visit,
+  .tool-card .visit,
+  .explainer-card .visit {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-top: 2px;
+  }
+
+  .building-card::before {
+    width: 64px;
+    height: 20px;
+  }
+
+  /* Tapped open: the picture takes the full width, the words move below it */
+  .is-open .preview {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+    animation: previewOpen 0.26s ease-out;
+  }
+  .is-open .tool-eyebrow,
+  .is-open .building-head,
+  .is-open .tool-head {
+    grid-column: 1 / -1;
+  }
+  .is-open .building-head,
+  .is-open .tool-head {
+    flex-direction: row;
+    align-items: baseline;
+    margin-top: 4px;
+  }
+  .is-open .visit {
+    position: relative;
+    color: var(--green);
+  }
+  /* a finger-sized target around the one link that leaves the page */
+  .is-open .visit::after {
+    content: "";
+    position: absolute;
+    inset: -14px -18px;
+  }
+  /* a small cross on the picture: tap to fold the card back down */
+  .is-open .preview {
+    position: relative;
+  }
+  .is-open .preview::after {
+    content: "×";
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(255, 253, 248, 0.9);
+    box-shadow: 0 1px 3px rgba(24, 39, 36, 0.2);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1;
+  }
+}
+
+@keyframes previewOpen {
+  from {
+    opacity: 0.5;
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-open .preview {
+    animation: none;
+  }
 }
 
 @media (max-width: 860px) {

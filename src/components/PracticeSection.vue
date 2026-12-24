@@ -1,4 +1,5 @@
 <script setup>
+import SitMinute from "./SitMinute.vue";
 // Practice: the embodiment side (Circling, meditation). Copy in [brackets]
 // is placeholder awaiting the user's own words.
 //
@@ -440,6 +441,7 @@ onBeforeUnmount(() => {
             of time: that's the practice for now. The seemingly simplest of
             tasks is the hardest to do.
           </p>
+          <SitMinute />
         </article>
       </div>
     </div>

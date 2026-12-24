@@ -1,4 +1,5 @@
 <script setup>
+import InkSketch from "./InkSketch.vue";
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from "vue";
 import { useBoardReveal } from "../composables/useBoardReveal.js";
 import shotMouseBrainDev from "../assets/previews/mousebraindev.webp";
@@ -208,6 +209,7 @@ useBoardReveal(sectionRef, [".more-card", ".helix-row"]);
 
 <template>
   <section class="section archive-section" id="archive" ref="sectionRef">
+    <InkSketch scene="archive" />
     <div class="section-intro">
       <p class="kicker">Archive</p>
       <h2>Earlier projects and publications.</h2>

@@ -1,4 +1,5 @@
 <script setup>
+import InkSketch from "./InkSketch.vue";
 import { ref } from "vue";
 import { useBoardReveal } from "../composables/useBoardReveal.js";
 
@@ -42,6 +43,7 @@ useBoardReveal(sectionRef, [".contact-note"]);
 
 <template>
   <section class="connect-section" id="connect" ref="sectionRef">
+    <InkSketch scene="connect" />
     <p class="kicker">Connect</p>
     <h2>Working on something thoughtful, unusual, or socially useful? Let's talk.</h2>
     <div class="connect-board" aria-label="Ways to reach me">

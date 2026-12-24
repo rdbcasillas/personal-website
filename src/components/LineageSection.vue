@@ -1,4 +1,5 @@
 <script setup>
+import InkSketch from "./InkSketch.vue";
 import { ref } from "vue";
 import { useBoardReveal } from "../composables/useBoardReveal.js";
 import imgDawkins from "../assets/previews/lineage-dawkins.webp";
@@ -110,6 +111,7 @@ useBoardReveal(sectionRef, [".person-card"]);
 
 <template>
   <section class="lineage-section" id="formative" ref="sectionRef">
+    <InkSketch scene="formative" />
     <div class="section-intro">
       <p class="kicker">Formative</p>
       <h2>The people who made me.</h2>

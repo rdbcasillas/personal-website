@@ -1,4 +1,5 @@
 <script setup>
+import InkSketch from "./InkSketch.vue";
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -183,6 +184,7 @@ defineExpose({ open });
 
 <template>
   <section class="timeline-section" id="timeline" ref="sectionRef">
+    <InkSketch scene="timeline" />
     <div class="section-intro">
       <p class="kicker">Timeline</p>
       <h2>Education, work, and experiments over time</h2>
