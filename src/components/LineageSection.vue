@@ -111,9 +111,8 @@ useBoardReveal(sectionRef, [".person-card"]);
 
 <template>
   <section class="lineage-section" id="formative" ref="sectionRef">
-    <InkSketch scene="formative" />
+    <InkSketch scene="formative" label="Formative" />
     <div class="section-intro">
-      <p class="kicker">Formative</p>
       <h2>The people who made me.</h2>
       <p class="lineage-lede">
         A handful of people, and a community or two, most of whom I've never
@@ -170,14 +169,6 @@ useBoardReveal(sectionRef, [".person-card"]);
   max-width: 720px;
 }
 
-.kicker {
-  margin: 0 0 18px;
-  color: var(--green);
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0;
-  text-transform: uppercase;
-}
 
 .lineage-lede {
   max-width: 620px;

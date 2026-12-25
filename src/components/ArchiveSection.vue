@@ -209,9 +209,8 @@ useBoardReveal(sectionRef, [".more-card", ".helix-row"]);
 
 <template>
   <section class="section archive-section" id="archive" ref="sectionRef">
-    <InkSketch scene="archive" />
+    <InkSketch scene="archive" label="Archive" />
     <div class="section-intro">
-      <p class="kicker">Archive</p>
       <h2>Earlier projects and publications.</h2>
     </div>
 
@@ -390,14 +389,6 @@ useBoardReveal(sectionRef, [".more-card", ".helix-row"]);
   max-width: 720px;
 }
 
-.kicker {
-  margin: 0 0 18px;
-  color: var(--green);
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0;
-  text-transform: uppercase;
-}
 
 .block-label {
   margin: 56px 0 18px;

@@ -80,15 +80,36 @@ h3 {
 
 main {
   display: grid;
-  gap: 92px;
+  /* room for each section's label and drawing to stand on its rule, with air above */
+  gap: 124px;
   width: min(calc(100% - 32px), var(--max));
   margin: 0 auto;
   padding: 44px 0 72px;
 }
 
+/* A nav link should land with the section's label and drawing showing below
+   the sticky bar, not hidden under it. */
+main > section[id] {
+  scroll-margin-top: 176px;
+}
+
 @media (max-width: 680px) {
+  main > section[id] {
+    scroll-margin-top: 196px;
+  }
+}
+
+/* the nav wraps to two rows on the narrowest phones, so the bar is taller */
+@media (max-width: 367px) {
+  main > section[id] {
+    scroll-margin-top: 228px;
+  }
+}
+
+@media (max-width: 680px) {
+
   main {
-    gap: 68px;
+    gap: 108px;
     padding-top: 28px;
   }
 

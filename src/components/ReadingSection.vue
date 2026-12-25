@@ -30,9 +30,8 @@ useBoardReveal(sectionRef, [".read-item"]);
 
 <template>
   <section class="reading-section" id="reading" ref="sectionRef">
-    <InkSketch scene="reading" />
+    <InkSketch scene="reading" label="Reading" />
     <div class="section-intro">
-      <p class="kicker">Reading</p>
       <h2>Currently reading.</h2>
       <p class="reading-lede">
         I almost always have a few books going at once. Here's the current
@@ -74,14 +73,6 @@ useBoardReveal(sectionRef, [".read-item"]);
   max-width: 720px;
 }
 
-.kicker {
-  margin: 0 0 18px;
-  color: var(--green);
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0;
-  text-transform: uppercase;
-}
 
 .reading-lede {
   max-width: 620px;

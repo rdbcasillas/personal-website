@@ -1,5 +1,6 @@
 <script setup>
-// A small ink drawing that sits on a section's dividing rule, in the same pen
+// A section's header strip: its small label at the left and a small ink
+// drawing at the right, both standing on the section's dividing rule, in the same pen
 // as the circle in PracticeSection. Each one is a few seconds of animation
 // that plays when it scrolls into view and rests on its last frame. It plays
 // again when pointed at or tapped, or when it is scrolled back to after
@@ -11,7 +12,10 @@ import { figure } from "../sketch/figures.js";
 import { rig, at, mix, bezier } from "../sketch/rig.js";
 
 const props = defineProps({
-  scene: { type: String, required: true },
+  // which drawing; leave out for a section that only needs its label up here
+  scene: { type: String, default: "" },
+  // the section's small label, set on the rule at the left
+  label: { type: String, default: "" },
 });
 
 const GREEN = "#0f7b66";
@@ -349,6 +353,106 @@ const scenes = {
     },
   },
 
+  // At a table with a diary: open it, lean in, and write a few lines.
+  writing: {
+    length: 4.4,
+    frame(t) {
+      const TABLE = 48; // the table top
+      // The diary lies flat, drawn a little from above so its pages show:
+      // the spine runs from the near edge of the table back and to the right.
+      const S0 = [116, TABLE];
+      const S1 = [119.5, 40];
+      const PAGE = 11;
+      const quad = (a, b, v) =>
+        `M${a[0]},${a[1]} L${a[0] + v[0]},${a[1] + v[1]} L${b[0] + v[0]},${b[1] + v[1]} L${b[0]},${b[1]} Z`;
+      // the cover going over, from lying on the right-hand page to lying open on the left
+      const turn = (at(t, [[0.8, 0], [1.4, 180]]) * Math.PI) / 180;
+      const flap = [PAGE * Math.cos(turn), -10 * Math.sin(turn)];
+      const spineMid = mix(S0, S1, 0.5);
+      // a point on the right-hand page: u across it, k from its far edge toward us
+      const onPage = (u, k) => {
+        const row = mix(S1, S0, k);
+        return [row[0] + PAGE * u, row[1]];
+      };
+      const rows = [
+        { k: 0.24, from: 1.85, to: 2.5, end: 0.86 },
+        { k: 0.5, from: 2.7, to: 3.35, end: 0.86 },
+        { k: 0.76, from: 3.55, to: 4.05, end: 0.56 }, // still mid-sentence
+      ];
+      const wave = (u, i) => 0.6 * Math.sin(u * 21 + i * 2);
+      const scrawl = (row, i, upTo) => {
+        const pts = [];
+        for (let u = 0.14; u < upTo; u += 0.03) pts.push([onPage(u, row.k), wave(u, i)]);
+        pts.push([onPage(upTo, row.k), wave(upTo, i)]);
+        return `M${pts.map(([p, dy]) => `${p[0].toFixed(2)},${(p[1] + dy).toFixed(2)}`).join(" L")}`;
+      };
+      // where the pen's tip is: resting on the table, then along each line
+      const tipKeys = [[1.4, [104.5, TABLE - 0.5]]];
+      rows.forEach((row) => tipKeys.push([row.from, onPage(0.14, row.k)], [row.to, onPage(row.end, row.k)]));
+      const tip = at(t, tipKeys);
+      const penHand = [tip[0] + 1.1, tip[1] - 3];
+      // the other hand opens the cover, then goes back to the lap
+      const lap = [106.5, 53.5];
+      const onCover = [spineMid[0] + flap[0] * 0.85, spineMid[1] + flap[1] * 0.85];
+      const otherHand =
+        t < 0.8
+          ? at(t, [[0.3, lap], [0.8, onCover]])
+          : t < 1.4
+            ? onCover
+            : at(t, [[1.4, onCover], [1.8, lap]]);
+      const lean = at(t, [[0.2, 0], [0.75, 1]]);
+      const items = [
+        // the chair
+        { ink: "M86,59 H102 M87.5,59 L86.5,72 M100.5,59 L101.5,72 M87.5,59 L85.5,34" },
+        // the table, and a mug on it
+        { ink: "M117.5,51 L116.5,72 M154.5,51 L155.5,72 M117,62 H155" },
+        { ink: "M101,48 h59 v3 h-59 z", solid: true },
+        { ink: "M152,43 q3.4,1.6 0,3.4", fine: true },
+        { ink: "M146.5,41 h5.5 v7 h-5.5 z", solid: true },
+        { band: "M146.5,44 h5.5", color: OCHRE, width: 1.4 },
+        // the diary: the right-hand page, then the cover over it or open beside it
+        { ink: quad(S0, S1, [PAGE, 0]), solid: true },
+      ];
+      rows.forEach((row, i) => {
+        const done = at(t, [[row.from, 0], [row.to, 1]]);
+        if (done > 0) {
+          items.push({
+            band: scrawl(row, i, 0.14 + (row.end - 0.14) * done),
+            color: BLUE,
+            width: 1.05,
+            round: true,
+            opacity: 1,
+          });
+        }
+      });
+      items.push({ ink: quad(S0, S1, flap), solid: true });
+      if (turn < Math.PI / 2) {
+        // the cover's band, seen only while its outside faces up
+        const a = [S0[0] + flap[0] * 0.55, S0[1] + flap[1] * 0.55];
+        const b = [S1[0] + flap[0] * 0.55, S1[1] + flap[1] * 0.55];
+        items.push({ band: `M${a[0]},${a[1]} L${b[0]},${b[1]}`, color: CORAL, width: 2.2, opacity: 0.85 });
+      }
+      items.push(
+        {
+          person: {
+            hip: [95, 55.5],
+            neck: mix([98, 33.7], [103, 34.6], lean),
+            head: mix([99, 25.7], [106.6, 27.3], lean),
+            handL: otherHand,
+            handR: penHand,
+            bendR: 1,
+            kneeL: [109.5, 56.6],
+            footL: [108, 72],
+            kneeR: [110.5, 56],
+            footR: [112.5, 72],
+          },
+        },
+        { ink: `M${tip[0]},${tip[1]} L${tip[0] + 3.2},${tip[1] - 8.5}`, fine: true }
+      );
+      return items;
+    },
+  },
+
   // A paper plane arrives; it gets caught, unfolded and read.
   connect: {
     length: 3.6,
@@ -414,7 +518,7 @@ const reduced =
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const scene = scenes[props.scene];
+const scene = scenes[props.scene] ?? { length: 0, frame: () => [] };
 const svgRef = ref(null);
 // Before it has been seen: the first frame. Without motion: the last one.
 const time = ref(reduced ? scene.length : 0);
@@ -455,6 +559,7 @@ let leaveObserver = null;
 let armed = true;
 
 onMounted(() => {
+  if (!svgRef.value) return;
   if (reduced || typeof IntersectionObserver === "undefined") {
     time.value = scene.length;
     return;
@@ -487,10 +592,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="perch" aria-hidden="true">
+  <div class="perch">
+    <p v-if="label" class="perch-label">{{ label }}</p>
     <svg
+      v-if="props.scene"
       ref="svgRef"
       class="ink-sketch"
+      aria-hidden="true"
       viewBox="0 0 180 72"
       fill="none"
       @pointerenter="play"
@@ -569,6 +677,21 @@ onBeforeUnmount(() => {
   position: relative;
   height: 0;
   pointer-events: none;
+}
+
+/* The section's label, standing on the rule at the left: with the drawing at
+   the right it marks the rule as the start of this section, not the tail of
+   the one before. */
+.perch-label {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--perch-lift, 17px) + 9px);
+  margin: 0;
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
 .ink-sketch {

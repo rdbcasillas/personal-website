@@ -43,8 +43,7 @@ useBoardReveal(sectionRef, [".contact-note"]);
 
 <template>
   <section class="connect-section" id="connect" ref="sectionRef">
-    <InkSketch scene="connect" />
-    <p class="kicker">Connect</p>
+    <InkSketch scene="connect" label="Connect" />
     <h2>Working on something thoughtful, unusual, or socially useful? Let's talk.</h2>
     <div class="connect-board" aria-label="Ways to reach me">
       <a
@@ -73,14 +72,6 @@ useBoardReveal(sectionRef, [".contact-note"]);
   max-width: 760px;
 }
 
-.kicker {
-  margin: 0 0 18px;
-  color: var(--green);
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0;
-  text-transform: uppercase;
-}
 
 .connect-board {
   display: flex;

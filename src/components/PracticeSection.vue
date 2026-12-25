@@ -1,4 +1,5 @@
 <script setup>
+import InkSketch from "./InkSketch.vue";
 import SitMinute from "./SitMinute.vue";
 // Practice: the embodiment side (Circling, meditation). Copy in [brackets]
 // is placeholder awaiting the user's own words.
@@ -383,9 +384,9 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="practice-section" id="practice">
+    <InkSketch label="Practice" />
     <div class="practice-layout">
       <div class="section-intro">
-        <p class="kicker">Practice</p>
         <h2>Finding space to relate to myself and others differently.</h2>
       </div>
 
@@ -471,13 +472,6 @@ onBeforeUnmount(() => {
   max-width: 620px;
 }
 
-.kicker {
-  margin: 0 0 18px;
-  font-family: var(--mono);
-  font-size: 12px;
-  text-transform: uppercase;
-  color: var(--green);
-}
 
 
 .practice-figure {

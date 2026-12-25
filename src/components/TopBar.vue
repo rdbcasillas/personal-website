@@ -60,6 +60,8 @@ onBeforeUnmount(() => observer?.disconnect());
   width: min(calc(100% - 32px), var(--max));
   margin: 0 auto;
   padding: 18px 0;
+  /* the prefixed form is the only one Safari understood before version 18 */
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
 

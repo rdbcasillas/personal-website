@@ -184,9 +184,8 @@ defineExpose({ open });
 
 <template>
   <section class="timeline-section" id="timeline" ref="sectionRef">
-    <InkSketch scene="timeline" />
+    <InkSketch scene="timeline" label="Timeline" />
     <div class="section-intro">
-      <p class="kicker">Timeline</p>
       <h2>Education, work, and experiments over time</h2>
       <p>
         Twenty years wound into a single thread, from computer engineering through
@@ -308,14 +307,6 @@ defineExpose({ open });
   line-height: 1.75;
 }
 
-.kicker {
-  margin: 0 0 18px;
-  color: var(--green);
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0;
-  text-transform: uppercase;
-}
 
 .resume-link {
   display: inline-flex;

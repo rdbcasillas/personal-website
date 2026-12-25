@@ -332,9 +332,8 @@ useBoardReveal(sectionRef, [
 
 <template>
   <section class="section work-section" id="work" ref="sectionRef">
-    <InkSketch scene="work" />
+    <InkSketch scene="work" label="Work" />
     <div class="section-intro">
-      <p class="kicker">Work</p>
       <h2>Things I'm building, writing, and exploring.</h2>
     </div>
 
@@ -461,6 +460,7 @@ useBoardReveal(sectionRef, [
 
     <!-- Writing & talks: corkboard -->
     <p class="block-label">Writing &amp; talks</p>
+    <InkSketch scene="writing" class="on-block-rule" />
     <div class="pinboard">
       <!-- Writing: pinned polaroid -->
       <div class="board-col">
@@ -530,13 +530,11 @@ useBoardReveal(sectionRef, [
   max-width: 720px;
 }
 
-.kicker {
-  margin: 0 0 18px;
-  color: var(--green);
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0;
-  text-transform: uppercase;
+
+/* A drawing that stands on a block label's rule instead of the section's:
+   up past the label's bottom margin and its 1px rule. */
+.on-block-rule {
+  --perch-lift: 19px;
 }
 
 .block-label {
